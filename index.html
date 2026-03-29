@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Ruang Kelana - Menjelajah Cerita, Menemukan Makna</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Open+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Leaflet CSS & JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- html2canvas untuk sertifikat -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background: #fef7e8;
+            color: #2c2418;
+            scroll-behavior: smooth;
+        }
+        h1, h2, h3, h4, .nav-links a, .cta-btn, .card-title {
+            font-family: 'Poppins', sans-serif;
+        }
+        :root {
+            --bata: #b85c1a;
+            --bata-dark: #8e3e0f;
+            --tan: #d9c5a7;
+            --cream: #fef7e8;
+            --coklat: #5a3e2b;
+            --coklat-muda: #7a5a42;
+            --putih: #ffffff;
+        }
+        .navbar {
+            background: var(--bata);
+            padding: 1rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .logo h1 {
+            color: white;
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+        }
+        .logo span {
+            font-weight: 300;
+            font-size: 0.9rem;
+            display: block;
+            color: #ffe0b5;
+        }
+        .nav-links {
+            display: flex;
+            gap: 1.8rem;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .nav-links a:hover {
+            color: #ffd966;
+            transform: translateY(-2px);
+        }
+        .hero {
+            background: linear-gradient(135deg, var(--bata-dark), var(--coklat));
+            color: white;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .hero h2 {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+        }
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+        .cta-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 0.8rem 2rem;
+            border-radius: 40px;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+            transition: 0.3s;
+            border: none;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+        }
+        .btn-primary {
+            background: white;
+            color: var(--bata-dark);
+        }
+        .btn-primary:hover {
+            background: #ffe0b5;
+            transform: scale(1.03);
+        }
+        .btn-outline {
+            background: transparent;
+            border: 2px solid white;
+            color: white;
+        }
+        .btn-outline:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .container {
+            max-width: 1300px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+        section {
+            background: var(--putih);
+            border-radius: 32px;
+            margin-bottom: 3rem;
+            padding: 2rem;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.05);
+        }
+        .section-title {
+            font-size: 2rem;
+            border-left: 8px solid var(--bata);
+            padding-left: 1rem;
+            margin-bottom: 1.8rem;
+            color: var(--coklat);
+        }
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+        .literasi-card {
+            background: var(--cream);
+            border-radius: 24px;
+            padding: 1.5rem;
+            transition: 0.2s;
+            border-bottom: 4px solid var(--bata);
+        }
+        .literasi-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 20px rgba(0,0,0,0.1);
+        }
+        .literasi-card i {
+            font-size: 2.5rem;
+            color: var(--bata);
+            margin-bottom: 1rem;
+        }
+        #map {
+            height: 550px;
+            border-radius: 28px;
+            z-index: 1;
+            margin-bottom: 1rem;
+            border: 1px solid #ddd;
+        }
+        .map-caption {
+            text-align: center;
+            font-style: italic;
+            color: var(--coklat-muda);
+            margin-top: 8px;
+        }
+        .custom-popup .popup-title {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--bata);
+            margin-bottom: 8px;
+        }
+        .progress-bar {
+            background: #e0cfbc;
+            border-radius: 20px;
+            height: 12px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: var(--bata);
+            width: 0%;
+            height: 100%;
+            transition: 0.3s;
+        }
+        .question-card {
+            background: var(--cream);
+            padding: 1.5rem;
+            border-radius: 28px;
+            margin-bottom: 1.5rem;
+        }
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .opt-btn {
+            background: white;
+            border: 1px solid var(--coklat-muda);
+            padding: 0.6rem 1.2rem;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .opt-btn.selected {
+            background: var(--bata);
+            color: white;
+            border-color: var(--bata);
+        }
+        .quiz-result {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+        .certificate-area {
+            background: #fff6e8;
+            border-radius: 28px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            text-align: center;
+        }
+        #certificateContainer {
+            background: linear-gradient(145deg, #fff5e6, #ffe8d4);
+            padding: 2rem;
+            border-radius: 32px;
+            font-family: 'Georgia', serif;
+            max-width: 550px;
+            margin: 0 auto;
+            border: 1px solid #dbb87c;
+        }
+        /* ================================== */
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            border-radius: 28px;
+            overflow: hidden;
+
+            a {
+                img {
+                    width:100%;
+                }
+            }
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .profile-flex {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            align-items: center;
+        }
+        .profile-avatar {
+            background: var(--tan);
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: var(--bata-dark);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+        .social-icons a {
+            color: var(--bata);
+            margin-right: 1rem;
+            font-size: 1.6rem;
+            transition: 0.2s;
+        }
+        .kecamatan-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-top: 1rem;
+            justify-content: center;
+        }
+        .kecamatan-badge {
+            background: var(--cream);
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            color: var(--coklat);
+            border: 1px solid var(--tan);
+        }
+        footer {
+            background: var(--coklat);
+            color: #f0e2cf;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+        #foto-profil {
+            width: 150px;
+            border-radius: 100%;
+        }
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; gap: 1rem; }
+            .nav-links { justify-content: center; }
+            .hero h2 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">
+        <h1>Ruang Kelana <span>Menjelajah Cerita, Menemukan Makna</span></h1>
+    </div>
+    <ul class="nav-links">
+        <li><a href="#beranda"><i class="fas fa-home"></i> Beranda</a></li>
+        <li><a href="#peta"><i class="fas fa-map"></i> Peta Interaktif</a></li>
+        <li><a href="#literasi"><i class="fas fa-book-open"></i> Literasi</a></li>
+        <li><a href="#quiz"><i class="fas fa-question-circle"></i> Quiz</a></li>
+        <li><a href="#video"><i class="fas fa-video"></i> Video</a></li>
+        <li><a href="#profil"><i class="fas fa-user"></i> Profil Developer</a></li>
+    </ul>
+</nav>
+
+<section id="beranda" class="hero" style="border-radius: 0; margin-bottom:0;">
+    <div class="hero-content">
+        <h2>🏕️ Ruang Kelana</h2>
+        <p>Ruang Kelana adalah platform literasi digital yang menghadirkan cerita rakyat, sejarah, toponimi, dan kesenian lokal Kabupaten Tegal dalam satu ruang interaktif yang dapat diakses kapan saja dan di mana saja.</p>
+        <div class="cta-group">
+            <a href="#peta" class="btn btn-primary"><i class="fas fa-map-marked-alt"></i> Jelajahi Peta</a>
+            <a href="#quiz" class="btn btn-outline"><i class="fas fa-gamepad"></i> Mulai Quiz</a>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <!-- PETA INTERAKTIF LEAFLET - 18 KECAMATAN -->
+    <section id="peta">
+        <h2 class="section-title"><i class="fas fa-map"></i> Peta Budaya & Toponimi 18 Kecamatan Tegal</h2>
+        <div id="map"></div>
+        <div class="map-caption">📍 Klik pada marker kecamatan untuk mengetahui asal-usul nama (toponimi) dan cerita rakyatnya. Peta dapat digeser dan diperbesar.</div>
+        <div class="kecamatan-list">
+            <span class="kecamatan-badge">Margasari</span> <span class="kecamatan-badge">Bumijawa</span> <span class="kecamatan-badge">Bojong</span>
+            <span class="kecamatan-badge">Balapulang</span> <span class="kecamatan-badge">Pagerbarang</span> <span class="kecamatan-badge">Lebaksiu</span>
+            <span class="kecamatan-badge">Jatinegara</span> <span class="kecamatan-badge">Kedungbanteng</span> <span class="kecamatan-badge">Pangkah</span>
+            <span class="kecamatan-badge">Slawi</span> <span class="kecamatan-badge">Dukuhwaru</span> <span class="kecamatan-badge">Adiwerna</span>
+            <span class="kecamatan-badge">Dukuhturi</span> <span class="kecamatan-badge">Talang</span> <span class="kecamatan-badge">Tarub</span>
+            <span class="kecamatan-badge">Kramat</span> <span class="kecamatan-badge">Suradadi</span> <span class="kecamatan-badge">Warureja</span>
+        </div>
+    </section>
+
+    <!-- LITERASI -->
+    <section id="literasi">
+        <h2 class="section-title"><i class="fas fa-book"></i> Khazanah Literasi Tegal</h2>
+        <div class="card-grid">
+            <div class="literasi-card"><i class="fas fa-dragon"></i><h3>Cerita Rakyat</h3><p>Legenda Ki Gede Sebayu, Asal-usul Slawi, Jaka Tarub, dan Babad Tegal yang kaya nilai moral.</p></div>
+            <div class="literasi-card"><i class="fas fa-map-marker-alt"></i><h3>Toponimi Desa</h3><p>Asal-usul nama 18 kecamatan di Tegal yang berkaitan dengan alam, sejarah, dan tokoh legendaris.</p></div>
+            <div class="literasi-card"><i class="fas fa-landmark"></i><h3>Sejarah Lokal</h3><p>Perjuangan Pangeran Puger, pengaruh Mataram Islam, hingga masa kolonial di Tegal.</p></div>
+            <div class="literasi-card"><i class="fas fa-mask"></i><h3>Kesenian Tradisional</h3><p>Wayang Kulit Gaya Tegal, Rebana, Terbang, Tari Lengger, dan Kesenian Kuda Lumping.</p></div>
+        </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="quiz">
+        <h2 class="section-title"><i class="fas fa-brain"></i> Uji Wawasan: Quiz Budaya Tegal</h2>
+        <div class="progress-bar"><div class="progress-fill" id="quizProgress"></div></div>
+        <div id="quizContainer"></div>
+        <div id="quizResult" class="quiz-result"></div>
+        <div id="certificatePanel" style="display: none;" class="certificate-area">
+            <div id="certificateContainer">
+                <h2 style="color:#b85c1a;">🏅 SERTIFIKAT PENGHARGAAN 🏅</h2>
+                <p>Diberikan kepada:</p>
+                <h3 id="certNameDisplay">________________</h3>
+                <p>Atas keberhasilan menjawab seluruh soal dengan benar pada Kuis <strong>“Ruang Kelana - Mengenal Kabupaten Tegal”</strong>.</p>
+                <p>Menunjukkan pemahaman luar biasa tentang cerita rakyat, toponimi, sejarah, dan kesenian lokal Kabupaten Tegal.</p>
+                <p>Tegal, <span id="certDate"></span></p>
+                <p>🎋 Ruang Kelana & Muhammad Rantawan Kusuma 🎋</p>
+            </div>
+            <button class="btn btn-primary" id="downloadCertBtn"><i class="fas fa-download"></i> Unduh Sertifikat (PNG)</button>
+            <button class="btn btn-outline" id="resetQuizBtn"><i class="fas fa-redo-alt"></i> Ulangi Quiz</button>
+        </div>
+    </section>
+
+    <!-- VIDEO -->
+    <section id="video">
+        <h2 class="section-title"><i class="fas fa-play-circle"></i> Menyusuri Pesona Tegal</h2>
+        <div class="video-wrapper">
+            <a href="https://youtu.be/0ao_RW70zNs?si=aO_rb1Bmbtjsmmap">
+                <img src="assets/Timenile.png" alt="">
+            </a>
+            <!-- <iframe src="https://youtu.be/0ao_RW70zNs?si=aO_rb1Bmbtjsmmap" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe> -->
+        </div>
+        <p style="margin-top: 12px;">🎥 Video: Backpacker ke TEGAL: Keindahan Kota, Kuliner, dan Tempat Seru yang Wajib Dikunjungi! (Sumber: YouTube)</p>
+    </section>
+
+    <!-- PROFIL DEVELOPER -->
+    <section id="profil">
+        <h2 class="section-title"><i class="fas fa-user-astronaut"></i> Perancang Ruang Kelana</h2>
+        <div class="profile-flex">
+            <div class="profile-avatar"><img src="assets/IMG_4414 (1).JPG" alt="foto-profil" id="foto-profil"></div>
+            <div>
+                <h3 style="font-size: 1.8rem;">Muhammad Rantawan Kusuma</h3>
+                <p><strong>Aktivis Muda | Penggerak Inovasi Budaya</strong></p>
+                <p>Seorang aktivis muda dengan pengalaman organisasi kepemudaan lebih dari 5 tahun, yang memiliki fokus pada pengembangan kepemimpinan serta memberikan dampak positif bagi masyarakat melalui inovasi. Memiliki kemampuan adaptasi yang baik terhadap lingkungan baru serta siap menghadapi berbagai tantangan dalam proses pengembangan diri maupun profesional.</p>
+                <div class="social-icons">
+                    <a href="https://www.instagram.com/mhmmd_rntwn_ksm_31?igsh=eTF1Y3FybzliY21k"><i class="fab fa-instagram"></i></a>
+                    <a href="mailto:@rantawankusuma@gmail.com"><i class="fas fa-envelope"></i></a>
+                    <a href="#"><i class="fab fa-github"></i></a>
+                    <a href="#"><i class="fab fa-linkedin"></i></a>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<footer>
+    <p>© 2025 Ruang Kelana - Menjelajah Cerita, Menemukan Makna. Melestarikan Budaya 18 Kecamatan Kabupaten Tegal.</p>
+</footer>
+
+<script>
+    // ====================== DATA 18 KECAMATAN DENGAN TOPONIMI ===================
+    const kecamatanData = [
+        { name: "Margasari", lat: -7.1042, lng: 109.0186, toponimi: "Margasari berasal dari kata 'Marga' (wilayah/daerah) dan 'Sari' (inti/indah), berarti daerah yang indah dan menjadi pusat kehidupan.", cerita: "Konon daerah ini menjadi tempat peristirahatan pasukan Mataram karena udara sejuk dan tanah subur. Terdapat tradisi bersih desa yang masih lestari." },
+        { name: "Bumijawa", lat: -7.1875, lng: 109.0861, toponimi: "Bumijawa berarti 'Bumi Jawa' atau tanah Jawa. Merupakan wilayah yang menjadi basis penyebaran budaya Jawa di pegunungan.", cerita: "Dikenal dengan perkebunan teh yang luas dan legenda Eyang Jaya Perkasa yang membuka hutan untuk pemukiman." },
+        { name: "Bojong", lat: -7.1528, lng: 109.0236, toponimi: "Bojong berasal dari kata 'bojo' (pasangan) dan 'kawin', konon tempat ini sering digunakan untuk acara pernikahan adat.", cerita: "Daerah ini memiliki tradisi pernikahan adat yang khas dengan sesajen dan tarian tradisional." },
+        { name: "Balapulang", lat: -7.0567, lng: 109.1164, toponimi: "Balapulang berasal dari 'Bala' (pasukan) dan 'Pulang', merujuk pasukan Mataram yang kembali dan menetap.", cerita: "Terdapat kesenian khas Balapulangan dan tradisi sedekah bumi yang digelar setiap tahun." },
+        { name: "Pagerbarang", lat: -7.0232, lng: 109.0918, toponimi: "Pagerbarang artinya 'pagar barang', dahulu tempat penyimpanan senjata dan barang berharga.", cerita: "Kesenian Rebana dan Terbang berkembang pesat, serta tradisi arak-arakan dalam berbagai perayaan." },
+        { name: "Lebaksiu", lat: -6.9971, lng: 109.1673, toponimi: "Lebaksiu: 'Lebak' (rendah) + 'Siu' (seribu), daerah dengan ribuan sumber mata air.", cerita: "Petilasan Eyang Jaga Siu. Mata air alami digunakan untuk irigasi sejak zaman kolonial." },
+        { name: "Jatinegara", lat: -7.0597, lng: 109.2597, toponimi: "Jatinegara berarti 'negara yang makmur' (jati = pohon jati, negara = negeri).", cerita: "Daerah ini terkenal dengan hasil hutan jati dan tradisi kepemimpinan yang kuat sejak masa kerajaan." },
+        { name: "Kedungbanteng", lat: -6.9614, lng: 109.2056, toponimi: "Kedungbanteng: 'kedung' (sungai dalam) + 'banteng' (hewan), konon sering ada banteng minum di sungai.", cerita: "Kawasan ini dahulu menjadi habitat banteng liar, kini menjadi kawasan pertanian subur." },
+        { name: "Pangkah", lat: -6.9472, lng: 109.1653, toponimi: "Pangkah berasal dari kata 'pangku' atau memangku, karena bentuk wilayah yang seperti dipangku bukit.", cerita: "Wilayah ini memiliki tradisi kenduri laut dan kesenian rodat yang masih dilestarikan." },
+        { name: "Slawi", lat: -6.9816, lng: 109.1407, toponimi: "Slawi dari 'Sela Wi' (batu bercahaya). Konon ada kerajaan kecil dengan batu mulia.", cerita: "Terkenal dengan teh dan budaya Moci (ngopi bersama) yang menjadi identitas budaya masyarakat." },
+        { name: "Dukuhwaru", lat: -6.9619, lng: 109.1039, toponimi: "Dukuhwaru: 'Dukuh' (pedukuhan) + 'waru' (pohon waru), banyak ditumbuhi pohon waru.", cerita: "Tradisi ruwatan dan bersih desa masih kental, masyarakat menjaga adat leluhur." },
+        { name: "Adiwerna", lat: -6.9371, lng: 109.1282, toponimi: "Adiwerna: 'Adi' (agung) + 'Werna' (ragam), daerah multietnis kaya budaya.", cerita: "Legenda Ki Gede Adiwerna menyebarkan budi pekerti. Kesenian rebana dan bancakan lestari." },
+        { name: "Dukuhturi", lat: -6.8948, lng: 109.1141, toponimi: "Dukuhturi: Dukuh + Pohon Turi, dulu banyak pohon turi sebagai sumber pangan.", cerita: "Daerah pertanian subur dengan tradisi mapag pari (menyambut panen)." },
+        { name: "Talang", lat: -6.9014, lng: 109.1569, toponimi: "Talang berarti 'tempat yang tinggi' atau tanah lapang, wilayah dengan kontur tanah tinggi.", cerita: "Daerah penghasil kapuk randu dan memiliki tradisi sedekah bumi yang meriah." },
+        { name: "Tarub", lat: -6.9286, lng: 109.1683, toponimi: "Tarub dari legenda Jaka Tarub yang terkenal dalam cerita rakyat Jawa.", cerita: "Legenda Jaka Tarub dan Nawang Wulan sangat populer, mengisahkan bidadari turun ke bumi." },
+        { name: "Kramat", lat: -6.8667, lng: 109.1111, toponimi: "Kramat berarti 'tempat keramat', merujuk makam tokoh penyebar agama Islam.", cerita: "Banyak makam keramat yang diziarahi masyarakat setiap tahun, terutama pada bulan Suro." },
+        { name: "Suradadi", lat: -6.8389, lng: 109.2806, toponimi: "Suradadi: 'Sura' (keberanian) + 'Adi' (agung), daerah yang berani dan agung.", cerita: "Wilayah pesisir dengan tradisi nelayan dan upacara sedekah laut yang megah." },
+        { name: "Warureja", lat: -6.9014, lng: 109.2806, toponimi: "Warureja berarti 'waru yang maju' atau daerah yang berkembang pesat.", cerita: "Kawasan industri dan pertanian dengan budaya gotong royong yang kuat." }
+    ];
+
+    // Inisialisasi Peta Leaflet
+    var map = L.map('map').setView([-6.97, 109.14], 10);
+    
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> & CartoDB',
+        subdomains: 'abcd',
+        maxZoom: 19
+    }).addTo(map);
+    
+    // Tambahkan marker untuk setiap kecamatan
+    kecamatanData.forEach(kec => {
+        const popupContent = `
+            <div class="custom-popup" style="min-width: 240px;">
+                <div class="popup-title">🏘️ ${kec.name}</div>
+                <div style="margin-top: 8px;">
+                    <strong><i class="fas fa-history"></i> Asal-usul Nama:</strong><br>
+                    ${kec.toponimi}
+                </div>
+                <div style="margin-top: 12px;">
+                    <strong><i class="fas fa-book-open"></i> Cerita & Tradisi:</strong><br>
+                    ${kec.cerita}
+                </div>
+                <div style="margin-top: 8px; font-size: 0.8rem; color: #b85c1a;">
+                    <i class="fas fa-map-marker-alt"></i> Kabupaten Tegal
+                </div>
+            </div>
+        `;
+        
+        const marker = L.marker([kec.lat, kec.lng]).addTo(map);
+        marker.bindPopup(popupContent, { maxWidth: 320 });
+    });
+    
+    L.control.scale().addTo(map);
+    
+    // ================ KUIS (10 Soal) ================
+    const quizData = [
+        { text: "1. Kabupaten Tegal terkenal dengan minuman khas yang disajikan dalam poci tanah liat, yaitu...", options: ["Wedang Uwuh", "Moci (Teh Poci)", "Bajigur", "Kopi Jos"], correct: 1 },
+        { text: "2. Toponimi 'Slawi' konon berasal dari kata Sela Wi yang berarti...", options: ["Tanah subur", "Batu bercahaya", "Air mengalir", "Pasar besar"], correct: 1 },
+        { text: "3. Kecamatan yang memiliki legenda Jaka Tarub dan Nawang Wulan adalah...", options: ["Slawi", "Tarub", "Adiwerna", "Lebaksiu"], correct: 1 },
+        { text: "4. 'Balapulang' berasal dari kata 'Bala' yang berarti...", options: ["Pasukan", "Pulang", "Kemenangan", "Desa"], correct: 0 },
+        { text: "5. Kecamatan yang namanya berarti 'daerah dengan ribuan sumber mata air' adalah...", options: ["Dukuhturi", "Lebaksiu", "Pagerbarang", "Bumijawa"], correct: 1 },
+        { text: "6. Makanan ikonik khas Tegal yang berupa sate kambing muda adalah...", options: ["Sate Blora", "Sate Tegal", "Soto Tegal", "Pecel Tegal"], correct: 1 },
+        { text: "7. Kesenian terbang dan rebana berkembang pesat di kecamatan...", options: ["Pagerbarang", "Slawi", "Adiwerna", "Dukuhturi"], correct: 0 },
+        { text: "8. Kecamatan 'Bumijawa' secara harfiah berarti...", options: ["Bumi Jawa", "Tanah Subur", "Pegunungan", "Air Mengalir"], correct: 0 },
+        { text: "9. Tradisi sedekah bumi dan sedekah laut di Tegal merupakan wujud...", options: ["Syukur panen", "Peringatan kematian", "Tolak bala", "Perayaan tahun baru"], correct: 0 },
+        { text: "10. Berapa jumlah kecamatan di Kabupaten Tegal yang tercakup dalam Ruang Kelana?", options: ["12", "15", "18", "20"], correct: 2 }
+    ];
+
+    let userSelections = new Array(10).fill(null);
+    let quizCompleted = false;
+
+    function renderQuiz() {
+        const container = document.getElementById('quizContainer');
+        if(!container) return;
+        let html = '';
+        quizData.forEach((q, idx) => {
+            html += `<div class="question-card"><div class="question-text"><strong>${q.text}</strong></div><div class="options" id="opt-group-${idx}">`;
+            q.options.forEach((opt, optIdx) => {
+                const isSel = (userSelections[idx] === optIdx);
+                html += `<div class="opt-btn ${isSel ? 'selected' : ''}" data-qidx="${idx}" data-optidx="${optIdx}">${opt}</div>`;
+            });
+            html += `</div></div>`;
+        });
+        container.innerHTML = html;
+        attachQuizEvents();
+        updateProgress();
+    }
+
+    function attachQuizEvents() {
+        document.querySelectorAll('.opt-btn').forEach(btn => {
+            btn.removeEventListener('click', quizClickHandler);
+            btn.addEventListener('click', quizClickHandler);
+        });
+    }
+    
+    function quizClickHandler(e) {
+        if(quizCompleted) return;
+        const qIdx = parseInt(e.currentTarget.getAttribute('data-qidx'));
+        const optVal = parseInt(e.currentTarget.getAttribute('data-optidx'));
+        userSelections[qIdx] = optVal;
+        const group = document.getElementById(`opt-group-${qIdx}`);
+        if(group) {
+            Array.from(group.children).forEach(child => {
+                child.classList.remove('selected');
+            });
+            e.currentTarget.classList.add('selected');
+        }
+        updateProgress();
+    }
+
+    function updateProgress() {
+        let answered = userSelections.filter(v => v !== null).length;
+        let percent = (answered / 10) * 100;
+        document.getElementById('quizProgress').style.width = percent + '%';
+    }
+
+    function evaluateQuiz() {
+        if(quizCompleted) {
+            alert("Quiz sudah diselesaikan. Gunakan tombol 'Ulangi Quiz' untuk mencoba lagi.");
+            return;
+        }
+        let allAnswered = userSelections.every(v => v !== null);
+        if(!allAnswered) {
+            alert("Harap menjawab seluruh 10 soal terlebih dahulu.");
+            return;
+        }
+        let score = 0;
+        for(let i=0;i<quizData.length;i++) {
+            if(userSelections[i] === quizData[i].correct) score++;
+        }
+        const resultDiv = document.getElementById('quizResult');
+        if(score === 10) {
+            resultDiv.innerHTML = `<div style="background:#d9e6b3; padding:1rem; border-radius: 28px;"><h3>✨ Skor Sempurna! ${score}/10 ✨</h3><p>Selamat! Anda berhak mendapatkan sertifikat penghargaan.</p></div>`;
+            const nama = prompt("🎉 Selamat! Anda menjawab semua soal dengan benar. Masukkan nama untuk sertifikat:", "Penjelajah Budaya Tegal");
+            document.getElementById('certNameDisplay').innerText = nama || "Penjelajah Budaya Tegal";
+            const today = new Date();
+            document.getElementById('certDate').innerText = today.toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' });
+            document.getElementById('certificatePanel').style.display = "block";
+            quizCompleted = true;
+        } else {
+            resultDiv.innerHTML = `<div style="background:#ffe0b5; padding:1rem; border-radius:28px;"><h3>📖 Skor Anda: ${score}/10 📖</h3><p>Terus belajar! Jelajahi peta dan literasi untuk menambah wawasan tentang 18 kecamatan di Tegal.</p></div>`;
+            document.getElementById('certificatePanel').style.display = "none";
+            quizCompleted = false;
+        }
+    }
+
+    function resetQuiz() {
+        userSelections = new Array(10).fill(null);
+        quizCompleted = false;
+        document.getElementById('certificatePanel').style.display = "none";
+        document.getElementById('quizResult').innerHTML = '';
+        renderQuiz();
+        updateProgress();
+    }
+
+    function downloadCert() {
+        const element = document.getElementById('certificateContainer');
+        html2canvas(element, { scale: 2, backgroundColor: '#fff5e6' }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = 'sertifikat_ruang_kelana.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        }).catch(() => alert("Gagal mengunduh sertifikat."));
+    }
+
+    document.getElementById('downloadCertBtn')?.addEventListener('click', downloadCert);
+    document.getElementById('resetQuizBtn')?.addEventListener('click', resetQuiz);
+    
+    const submitBtn = document.createElement('div');
+    submitBtn.style.textAlign = 'center';
+    submitBtn.style.marginTop = '1rem';
+    submitBtn.innerHTML = '<button class="btn btn-primary" id="submitQuizMain"><i class="fas fa-check-circle"></i> Kumpulkan Jawaban</button>';
+    document.getElementById('quiz').appendChild(submitBtn);
+    document.getElementById('submitQuizMain').addEventListener('click', evaluateQuiz);
+    
+    renderQuiz();
+</script>
+</body>
+</html>
